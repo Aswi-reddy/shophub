@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Successful - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card text-center">
+                <div class="card-body py-5">
+                    <div class="mb-4">
+                        <span style="font-size: 80px;">✅</span>
+                    </div>
+                    <h1 class="text-success">Order Placed Successfully!</h1>
+                    <p class="lead">Thank you for your purchase!</p>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h4>Your Order ID: <strong>{{ order.order_id }}</strong></h4>
+                        <p class="mb-0">Please save this ID for your records.</p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Order Details:</h5>
+                        <table class="table table-bordered mt-3">
+                            <tr>
+                                <th>Customer Name:</th>
+                                <td>{{ order.customer_name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Email:</th>
+                                <td>{{ order.customer_email }}</td>
+                            </tr>
+                            <tr>
+                                <th>Phone:</th>
+                                <td>{{ order.customer_phone }}</td>
+                            </tr>
+                            <tr>
+                                <th>Shipping Address:</th>
+                                <td>{{ order.shipping_address }}</td>
+                            </tr>
+                            <tr>
+                                <th>Total Amount:</th>
+                                <td><strong>${{ order.total_amount|floatformat:2 }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Status:</th>
+                                <td><span class="badge bg-warning">{{ order.get_status_display }}</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Items Ordered:</h5>
+                        <ul class="list-group mt-3">
+                            {% for item in order.items.all %}
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>{{ item.product.name }} (x{{ item.quantity }})</span>
+                                <span>${{ item.get_total|floatformat:2 }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="mt-5">
+                        <a href="{% url 'home' %}" class="btn btn-primary btn-lg">Continue Shopping</a>
+                    </div>
+                    
+                    <div class="mt-4 text-muted">
+                        <p>A confirmation email has been sent to <strong>{{ order.customer_email }}</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

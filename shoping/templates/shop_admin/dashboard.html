@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">Admin Dashboard</h1>
+    
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Products</h5>
+                    <p class="card-text display-4">{{ total_products }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Categories</h5>
+                    <p class="card-text display-4">{{ total_categories }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Stock</h5>
+                    <p class="card-text display-4">{{ total_stock }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Active Users</h5>
+                    <p class="card-text display-4">N/A</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5>Product Management</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'product-list' %}" class="btn btn-primary btn-block w-100 mb-2">View Products</a>
+                    <a href="{% url 'add-product' %}" class="btn btn-success btn-block w-100">Add New Product</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5>Category Management</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'category-list' %}" class="btn btn-primary btn-block w-100 mb-2">View Categories</a>
+                    <a href="{% url 'add-category' %}" class="btn btn-success btn-block w-100">Add New Category</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h1>Category Management</h1>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{% url 'add-category' %}" class="btn btn-success">+ Add Category</a>
+        </div>
+    </div>
+
+    {% if categories %}
+        <div class="row">
+            {% for category in categories %}
+                <div class="col-md-4 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ category.name }}</h5>
+                            <p class="card-text text-muted">{{ category.description|truncatewords:20 }}</p>
+                            <p class="card-text"><small>Products: <span class="badge bg-info">{{ category.products.count }}</span></small></p>
+                        </div>
+                        <div class="card-footer bg-light d-flex gap-2">
+                            <a href="{% url 'edit-category' category.id %}" class="btn btn-sm btn-warning flex-grow-1">Edit</a>
+                            <a href="{% url 'delete-category' category.id %}" class="btn btn-sm btn-danger flex-grow-1">Delete</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">No categories found. <a href="{% url 'add-category' %}">Create one now</a></div>
+    {% endif %}
+</div>
+{% endblock %}

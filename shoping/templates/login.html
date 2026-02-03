@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - ShopHub{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3>🔐 User Login</h3>
+                    <p class="mb-0 small">Sign in to your ShopHub account</p>
+                </div>
+                <div class="card-body">
+                    {% if form.errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong>Login Failed!</strong> Invalid username or password. Please try again.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="id_username" class="form-label"><strong>Username</strong></label>
+                            <input type="text" name="username" class="form-control" id="id_username" required autofocus placeholder="Enter your username">
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_password" class="form-label"><strong>Password</strong></label>
+                            <input type="password" name="password" class="form-control" id="id_password" required placeholder="Enter your password">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 btn-lg">Login</button>
+                        <input type="hidden" name="next" value="{{ next }}">
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <small>Don't have an account? <a href="{% url 'register' %}"><strong>Create one now</strong></a></small>
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="{% url 'home' %}" class="btn btn-outline-secondary">← Back to Store</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
