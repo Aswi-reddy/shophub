@@ -1,0 +1,241 @@
+/* ========================================
+   ShopHub Admin Panel Styles
+   Red/Dark Theme
+   ======================================== */
+
+:root {
+    --admin-primary: #DC3545;
+    --admin-primary-light: #E85D75;
+    --admin-primary-dark: #B02A37;
+    --admin-dark: #2C3E50;
+    --admin-gray: #6C757D;
+    --admin-light: #F8F9FA;
+    --admin-border: #DEE2E6;
+    --success: #28A745;
+    --warning: #FFC107;
+    --danger: #DC3545;
+    --info: #17A2B8;
+}
+
+/* ========== GENERAL ========== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    color: var(--admin-dark);
+    line-height: 1.6;
+}
+
+/* ========== ADMIN HEADER ========== */
+.navbar-dark.bg-danger {
+    background-color: var(--admin-primary) !important;
+    border-bottom: 3px solid var(--admin-primary-dark);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.navbar-brand i {
+    margin-right: 8px;
+}
+
+/* ========== ADMIN CONTENT ========== */
+.admin-content {
+    min-height: calc(100vh - 200px);
+    padding: 2rem 0;
+}
+
+/* ========== CARDS ========== */
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: 600;
+}
+
+/* ========== BUTTONS ========== */
+.btn-danger {
+    background-color: var(--admin-primary);
+    border-color: var(--admin-primary);
+    transition: all 0.3s ease;
+}
+
+.btn-danger:hover {
+    background-color: var(--admin-primary-dark);
+    border-color: var(--admin-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+}
+
+.btn-success {
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+}
+
+.btn-warning {
+    transition: all 0.3s ease;
+}
+
+.btn-warning:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3);
+}
+
+/* ========== TABLES ========== */
+.table {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.table thead th {
+    background-color: var(--admin-dark);
+    color: white;
+    border: none;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+/* ========== FORMS ========== */
+.form-control {
+    border: 2px solid var(--admin-border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.form-control:focus {
+    border-color: var(--admin-primary);
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--admin-dark);
+    margin-bottom: 0.5rem;
+}
+
+/* ========== ALERTS ========== */
+.alert {
+    border: none;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* ========== DASHBOARD CARDS ========== */
+.dashboard-card {
+    background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-primary-dark) 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+}
+
+.dashboard-card .card-title {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.dashboard-card .card-text {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+/* ========== PRODUCT IMAGES ========== */
+.product-img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid var(--admin-border);
+}
+
+/* ========== PAGINATION ========== */
+.pagination .page-link {
+    color: var(--admin-primary);
+    border-color: var(--admin-primary);
+    border-radius: 6px !important;
+    margin: 0 2px;
+    transition: all 0.3s ease;
+}
+
+.pagination .page-link:hover {
+    background-color: var(--admin-primary);
+    border-color: var(--admin-primary);
+    color: white;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--admin-primary);
+    border-color: var(--admin-primary);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+    .admin-content {
+        padding: 1rem 0;
+    }
+
+    .dashboard-card {
+        padding: 1.5rem;
+    }
+
+    .dashboard-card .card-text {
+        font-size: 2rem;
+    }
+
+    .navbar-brand {
+        font-size: 1.1rem;
+    }
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.admin-content > * {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* ========== UTILITIES ========== */
+.text-admin-primary { color: var(--admin-primary) !important; }
+.bg-admin-primary { background-color: var(--admin-primary) !important; }
+.border-admin-primary { border-color: var(--admin-primary) !important; }

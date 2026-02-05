@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-+9@$qhks*q$u1nch(=(bwoudic=-1spxxjk*%++gf%c9cpcnp5
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['testserver', 'localhost', '127.0.0.1']
 
 
 # Application definition
@@ -142,9 +142,9 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Login settings
-LOGIN_URL = '/accounts/login/'
-LOGIN_REDIRECT_URL = 'admin-dashboard'
-LOGOUT_REDIRECT_URL = 'home'
+# LOGIN_URL = '/accounts/login/'
+# LOGIN_REDIRECT_URL = 'admin-dashboard'
+# LOGOUT_REDIRECT_URL = 'home'
 
 # Email Configuration
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

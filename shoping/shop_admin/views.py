@@ -1,27 +1,128 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth import login, authenticate
 from django.contrib import messages
-from django.db.models import Sum
-from .models import Product, Category
+from django.db.models import Sum, Count, Q
+from django.core.paginator import Paginator
+from django.utils import timezone
+from .models import Product, Category, Order, OrderItem, UserProfile
 import os
 from django.conf import settings
 
 def is_admin(user):
     return user.is_staff or user.is_superuser
 
+def admin_login(request):
+    if request.user.is_authenticated:
+        if request.user.is_staff or request.user.is_superuser:
+            return redirect('admin-dashboard')
+        else:
+            return redirect('home')
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        
+        if user is not None and (user.is_staff or user.is_superuser):
+            login(request, user)
+            messages.success(request, f'Welcome back, Admin {user.first_name or user.username}!')
+            return redirect('admin-dashboard')
+        else:
+            messages.error(request, 'Invalid admin credentials.')
+    
+    return render(request, 'shop_admin/login.html')
+
 @login_required
 @user_passes_test(is_admin)
 def admin_dashboard(request):
-    total_products = Product.objects.count()
-    total_categories = Category.objects.count()
-    total_stock = Product.objects.aggregate(Sum('stock'))['stock__sum'] or 0
-    
-    context = {
-        'total_products': total_products,
-        'total_categories': total_categories,
-        'total_stock': total_stock,
-    }
-    return render(request, 'shop_admin/dashboard.html', context)
+    try:
+        # Product Statistics
+        total_products = Product.objects.count()
+        active_products = Product.objects.filter(is_active=True).count()
+        featured_products = Product.objects.filter(is_featured=True).count()
+        out_of_stock = Product.objects.filter(stock=0).count()
+        
+        # Category Statistics
+        total_categories = Category.objects.count()
+        active_categories = Category.objects.filter(is_active=True).count()
+        
+        # Stock Statistics
+        total_stock = Product.objects.aggregate(Sum('stock'))['stock__sum'] or 0
+        low_stock = Product.objects.filter(stock__gt=0, stock__lte=5).count()
+        
+        # Order Statistics
+        total_orders = Order.objects.count()
+        pending_orders = Order.objects.filter(status='pending').count()
+        processing_orders = Order.objects.filter(status='processing').count()
+        shipped_orders = Order.objects.filter(status='shipped').count()
+        delivered_orders = Order.objects.filter(status='delivered').count()
+        cancelled_orders = Order.objects.filter(status='cancelled').count()
+        
+        # Revenue Statistics
+        total_revenue = Order.objects.filter(status='delivered').aggregate(Sum('total_amount'))['total_amount__sum'] or 0
+        monthly_revenue = Order.objects.filter(
+            status='delivered',
+            created_at__month=timezone.now().month,
+            created_at__year=timezone.now().year
+        ).aggregate(Sum('total_amount'))['total_amount__sum'] or 0
+        
+        # User Statistics
+        total_users = UserProfile.objects.count()
+        
+        # Recent Orders
+        recent_orders = Order.objects.order_by('-created_at')[:5]
+        
+        # Low Stock Products
+        low_stock_products = Product.objects.filter(stock__gt=0, stock__lte=5).order_by('stock')[:5]
+        
+        context = {
+            'total_products': total_products,
+            'active_products': active_products,
+            'featured_products': featured_products,
+            'out_of_stock': out_of_stock,
+            'total_categories': total_categories,
+            'active_categories': active_categories,
+            'total_stock': total_stock,
+            'low_stock': low_stock,
+            'total_orders': total_orders,
+            'pending_orders': pending_orders,
+            'processing_orders': processing_orders,
+            'shipped_orders': shipped_orders,
+            'delivered_orders': delivered_orders,
+            'cancelled_orders': cancelled_orders,
+            'total_revenue': total_revenue,
+            'monthly_revenue': monthly_revenue,
+            'total_users': total_users,
+            'recent_orders': recent_orders,
+            'low_stock_products': low_stock_products,
+        }
+        return render(request, 'shop_admin/dashboard.html', context)
+    except Exception as e:
+        # If there's an error, show a simple dashboard
+        messages.error(request, f'Error loading dashboard: {str(e)}')
+        context = {
+            'total_products': 0,
+            'active_products': 0,
+            'featured_products': 0,
+            'out_of_stock': 0,
+            'total_categories': 0,
+            'active_categories': 0,
+            'total_stock': 0,
+            'low_stock': 0,
+            'total_orders': 0,
+            'pending_orders': 0,
+            'processing_orders': 0,
+            'shipped_orders': 0,
+            'delivered_orders': 0,
+            'cancelled_orders': 0,
+            'total_revenue': 0,
+            'monthly_revenue': 0,
+            'total_users': 0,
+            'recent_orders': [],
+            'low_stock_products': [],
+        }
+        return render(request, 'shop_admin/dashboard.html', context)
 
 @login_required
 @user_passes_test(is_admin)
@@ -286,3 +387,78 @@ def delete_category(request, category_id):
         return redirect('category-list')
     
     return render(request, 'shop_admin/delete_category.html', {'category': category})
+
+# Order Management Views
+@login_required
+@user_passes_test(is_admin)
+def order_list(request):
+    orders = Order.objects.select_related().order_by('-created_at')
+    
+    # Filter by status
+    status_filter = request.GET.get('status', '')
+    if status_filter:
+        orders = orders.filter(status=status_filter)
+    
+    # Search by order ID or customer name
+    search = request.GET.get('search', '')
+    if search:
+        orders = orders.filter(
+            Q(order_id__icontains=search) |
+            Q(customer_name__icontains=search) |
+            Q(customer_email__icontains=search)
+        )
+    
+    paginator = Paginator(orders, 20)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    
+    context = {
+        'page_obj': page_obj,
+        'status_choices': Order.STATUS_CHOICES,
+        'current_status': status_filter,
+        'search': search,
+    }
+    return render(request, 'shop_admin/order_list.html', context)
+
+@login_required
+@user_passes_test(is_admin)
+def order_detail(request, order_id):
+    order = get_object_or_404(Order, order_id=order_id)
+    order_items = order.items.select_related('product').all()
+    
+    if request.method == 'POST':
+        new_status = request.POST.get('status')
+        tracking_number = request.POST.get('tracking_number', '')
+        notes = request.POST.get('notes', '')
+        
+        if new_status and new_status != order.status:
+            order.status = new_status
+            if tracking_number:
+                order.tracking_number = tracking_number
+            if notes:
+                order.notes = notes
+            order.save()
+            messages.success(request, f'Order status updated to {order.get_status_display()}')
+            return redirect('order-detail', order_id=order.order_id)
+    
+    context = {
+        'order': order,
+        'order_items': order_items,
+    }
+    return render(request, 'shop_admin/order_detail.html', context)
+
+@login_required
+@user_passes_test(is_admin)
+def update_order_status(request, order_id):
+    order = get_object_or_404(Order, order_id=order_id)
+    
+    if request.method == 'POST':
+        new_status = request.POST.get('status')
+        if new_status in dict(Order.STATUS_CHOICES):
+            order.status = new_status
+            order.save()
+            messages.success(request, f'Order {order.order_id} status updated to {order.get_status_display()}')
+        else:
+            messages.error(request, 'Invalid status')
+    
+    return redirect('order-list')

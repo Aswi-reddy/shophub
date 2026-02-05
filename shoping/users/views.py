@@ -1,13 +1,13 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.contrib import messages
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.contrib import messages
 from django import forms
 from shop_admin.models import Product, Category, Order, OrderItem, Wishlist, UserProfile
 from decimal import Decimal
@@ -348,6 +348,35 @@ def view_wishlist(request):
     return render(request, 'users/wishlist.html', context)
 
 
+def user_login(request):
+    if request.user.is_authenticated:
+        if request.user.is_staff or request.user.is_superuser:
+            return redirect('admin-dashboard')
+        else:
+            return redirect('home')
+    
+    if request.method == 'POST':
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+        user = authenticate(request, username=username, password=password)
+        
+        if user is not None:
+            login(request, user)
+            if user.is_staff or user.is_superuser:
+                messages.success(request, f'Welcome back, Admin {user.first_name or user.username}!')
+                return redirect('admin-dashboard')
+            else:
+                messages.success(request, f'Welcome back, {user.first_name or user.username}!')
+                next_url = request.POST.get('next') or 'home'
+                return redirect(next_url)
+        else:
+            messages.error(request, 'Invalid username or password.')
+    
+    next_url = request.GET.get('next', '')
+    context = {'next': next_url}
+    return render(request, 'users/login.html', context)
+
+
 def register(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -440,3 +469,15 @@ def profile(request):
         'cart_count': cart_count,
     }
     return render(request, 'users/profile.html', context)
+
+
+def user_logout(request):
+    """Custom logout view that shows a message and redirects"""
+    from django.contrib.auth import logout
+    logout(request)
+    messages.success(request, 'You have been logged out successfully!')
+    return redirect('home')
+
+def navigation(request):
+    """Navigation helper page to help users find admin and user portals"""
+    return render(request, 'navigation.html')

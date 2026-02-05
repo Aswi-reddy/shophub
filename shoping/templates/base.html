@@ -22,7 +22,7 @@
                     {% if user.is_authenticated %}
                         <small>Welcome, <strong>{{ user.first_name|default:user.username }}</strong></small>
                     {% else %}
-                        <small><a href="{% url 'login' %}" class="text-white text-decoration-none">Login</a> | 
+                        <small><a href="{% url 'user-login' %}" class="text-white text-decoration-none">Login</a> | 
                         <a href="{% url 'register' %}" class="text-white text-decoration-none">Register</a></small>
                     {% endif %}
                 </div>
@@ -85,7 +85,7 @@
                         {% endif %}
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link btn btn-teal btn-sm text-white ms-2" href="{% url 'login' %}">
+                            <a class="nav-link btn btn-teal btn-sm text-white ms-2" href="{% url 'user-login' %}">
                                 <i class="fas fa-sign-in-alt"></i> Login
                             </a>
                         </li>
@@ -163,7 +163,8 @@
                 <div class="col-md-6 text-center text-md-end">
                     <small class="text-muted">
                         <a href="#" class="text-muted text-decoration-none">Privacy Policy</a> | 
-                        <a href="#" class="text-muted text-decoration-none">Terms of Service</a>
+                        <a href="#" class="text-muted text-decoration-none">Terms of Service</a> |
+                        <a href="{% url 'admin-login' %}" class="text-muted text-decoration-none">Admin Login</a>
                     </small>
                 </div>
             </div>

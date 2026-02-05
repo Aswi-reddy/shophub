@@ -97,7 +97,8 @@ python manage.py runserver
 - 🏪 Store: http://localhost:8000/
 - 📊 Admin Dashboard: http://localhost:8000/admin-dashboard/
 - 📝 Register: http://localhost:8000/accounts/register/
-- 🔐 Login: http://localhost:8000/accounts/login/
+- 🔐 User Login: http://localhost:8000/login/
+- 🔐 Admin Login: http://localhost:8000/admin/login/
 
 ## 📧 Email Configuration
 

@@ -26,10 +26,12 @@ urlpatterns = [
     path('admin-panel/', admin.site.urls),
     
     # Authentication URLs
-    path('accounts/login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
-    path('accounts/logout/', auth_views.LogoutView.as_view(next_page='home'), name='logout'),
+    path('login/', user_views.user_login, name='user-login'),
+    path('admin/login/', admin_views.admin_login, name='admin-login'),
+    path('accounts/logout/', user_views.user_logout, name='logout'),
     path('accounts/register/', user_views.register, name='register'),
     path('accounts/profile/', user_views.profile, name='profile'),
+    path('navigation/', user_views.navigation, name='navigation'),
     
     # User URLs
     path('', user_views.home, name='home'),
@@ -59,6 +61,9 @@ urlpatterns = [
     path('admin/category/add/', admin_views.add_category, name='add-category'),
     path('admin/category/<int:category_id>/edit/', admin_views.edit_category, name='edit-category'),
     path('admin/category/<int:category_id>/delete/', admin_views.delete_category, name='delete-category'),
+    path('admin/orders/', admin_views.order_list, name='order-list'),
+    path('admin/order/<str:order_id>/', admin_views.order_detail, name='order-detail'),
+    path('admin/order/<str:order_id>/status/', admin_views.update_order_status, name='update-order-status'),
 ]
 
 if settings.DEBUG:
